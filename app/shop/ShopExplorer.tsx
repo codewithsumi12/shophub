@@ -62,15 +62,20 @@ export default function ShopExplorer({
   const [maxPrice, setMaxPrice] = useState(MAX_PRICE);
   const [sort, setSort] = useState("featured");
   const [smartNote, setSmartNote] = useState("");
+  // true when a budget was understood from the sentence - then the
+  // category + price filters alone decide the results
+  const [smartMode, setSmartMode] = useState(false);
 
   // run the smart search: read the sentence and set the filters
   function runSmartSearch(text: string) {
     setSearch(text);
     if (text.trim() === "") {
       setSmartNote("");
+      setSmartMode(false);
       return;
     }
     const parsed = parseSmartSearch(text);
+    setSmartMode(parsed.maxPrice !== MAX_PRICE);
     let note = "";
     if (parsed.category !== "All") {
       setCategory(parsed.category);
@@ -97,6 +102,7 @@ export default function ShopExplorer({
     setMaxPrice(MAX_PRICE);
     setSort("featured");
     setSmartNote("");
+    setSmartMode(false);
   }
 
   // filter and sort the products
@@ -105,7 +111,7 @@ export default function ShopExplorer({
     if (category !== "All") {
       list = list.filter((p) => p.category === category);
     }
-    if (search.trim() !== "") {
+    if (search.trim() !== "" && !smartMode) {
       const words = search.toLowerCase().split(/[^a-z0-9]+/);
       list = list.filter((p) => {
         const text = (p.name + " " + p.category + " " + p.description).toLowerCase();
@@ -123,7 +129,7 @@ export default function ShopExplorer({
     if (sort === "rating") sorted.sort((a, b) => b.rating - a.rating);
     if (sort === "name") sorted.sort((a, b) => a.name.localeCompare(b.name));
     return sorted;
-  }, [search, category, maxPrice, sort]);
+  }, [search, category, maxPrice, sort, smartMode]);
 
   return (
     <div className="mt-8 grid gap-8 lg:grid-cols-[260px_1fr]">
