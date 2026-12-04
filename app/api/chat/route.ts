@@ -56,8 +56,35 @@ function answerFromCatalog(message: string) {
   }
 
   // step 3 - apply the budget if the user gave one
+  const beforeBudget = matches;
   if (budget > 0) {
     matches = matches.filter((p) => p.price <= budget);
+  }
+
+  // step 3b - if the exact product is above the budget, suggest
+  // other products of the same category that fit the budget
+  if (matches.length === 0 && budget > 0 && beforeBudget.length > 0) {
+    const cats: string[] = [];
+    for (let i = 0; i < beforeBudget.length; i++) {
+      if (!cats.includes(beforeBudget[i].category)) {
+        cats.push(beforeBudget[i].category);
+      }
+    }
+    matches = products.filter(
+      (p) => cats.includes(p.category) && p.price <= budget
+    );
+    if (matches.length > 0) {
+      const sortedAlt = [...matches].sort((a, b) => b.rating - a.rating);
+      let reply =
+        "The exact product you asked for is above $" + budget + ", but here is a similar option in the same category:";
+      for (let i = 0; i < sortedAlt.length; i++) {
+        reply =
+          reply +
+          "\n\n• " + sortedAlt[i].name + " — $" + sortedAlt[i].price + " (★" + sortedAlt[i].rating + ", " + sortedAlt[i].category + ")";
+      }
+      reply = reply + "\n\nYou can see it on the Shop page and add it to your cart from there.";
+      return reply;
+    }
   }
 
   // step 4 - sort: cheapest first if they asked for cheap,
