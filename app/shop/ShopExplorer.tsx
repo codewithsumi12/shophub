@@ -66,27 +66,30 @@ export default function ShopExplorer({
   // category + price filters alone decide the results
   const [smartMode, setSmartMode] = useState(false);
 
-  // run the smart search: read the sentence and set the filters
+  // run the smart search: read the sentence and set the filters.
+  // every search starts from the default filters, then the parts
+  // understood from the sentence are applied on top - so an old
+  // search never leaves its filters behind
   function runSmartSearch(text: string) {
     setSearch(text);
+    const parsed = parseSmartSearch(text);
+    setCategory(parsed.category);
+    setMaxPrice(parsed.maxPrice);
+    setSort(parsed.sort !== "" ? parsed.sort : "featured");
+    setSmartMode(parsed.maxPrice !== MAX_PRICE);
+
     if (text.trim() === "") {
       setSmartNote("");
-      setSmartMode(false);
       return;
     }
-    const parsed = parseSmartSearch(text);
-    setSmartMode(parsed.maxPrice !== MAX_PRICE);
     let note = "";
     if (parsed.category !== "All") {
-      setCategory(parsed.category);
       note = "category: " + parsed.category;
     }
     if (parsed.maxPrice !== MAX_PRICE) {
-      setMaxPrice(parsed.maxPrice);
       note = note + " · max price: $" + parsed.maxPrice;
     }
     if (parsed.sort !== "") {
-      setSort(parsed.sort);
       note = note + " · cheapest first";
     }
     if (note !== "") {
